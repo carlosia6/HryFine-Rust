@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <title>HryFine Rust</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="assets/logo.png" alt="" width="38" height="38" />
+        </div>
+        <div>
+          <h1>HryFine Rust</h1>
+          <p id="topSub">Tu reloj, sin anuncios ni cuentas</p>
+        </div>
+      </div>
+      <button id="connPill" class="pill pill-off" type="button"><span class="dot"></span><span id="connPillText">Sin reloj</span></button>
+    </header>
+
+    <main id="main">
+      <!-- ============================ INICIO ============================ -->
+      <section id="view-home" class="view active">
+        <div class="hero-dashboard">
+          <div class="hero-top">
+            <div>
+              <span class="eyebrow" id="homeGreeting">Hoy</span>
+              <h2 id="homeDate">--</h2>
+            </div>
+            <span id="homeConnBadge" class="badge">Sin reloj</span>
+          </div>
+          <div class="hero-main">
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-bg" cx="60" cy="60" r="50" />
+                <circle id="homeRing" class="ring-fg" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" />
+              </svg>
+              <div class="ring-center"><strong id="homeSteps">0</strong><span>pasos</span></div>
+            </div>
+            <div class="hero-side">
+              <div class="hero-mini"><span>Distancia</span><strong id="homeDistance">--</strong></div>
+              <div class="hero-mini"><span>Calorías</span><strong id="homeCalories">--</strong></div>
+              <div class="hero-mini"><span>Sueño</span><strong id="homeSleep">--</strong></div>
+            </div>
+          </div>
+          <div class="hero-foot">
+            <div><span>Frecuencia</span><strong id="homeHeart">--</strong></div>
+            <div><span>Batería reloj</span><strong id="homeBattery">--</strong></div>
+            <div><span>Objetivo</span><strong id="homeGoal">10 000</strong></div>
+          </div>
+          <p id="homeHint" class="muted small hero-hint">Sincroniza Salud para ver tus datos de hoy.</p>
+        </div>
+
+        <div class="feature-grid">
+          <button class="feature-card feature-exercise" id="btnOpenExercise" type="button">
+            <span class="feature-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path d="M13.5 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM9.8 8.9 7 23h2.3l1.8-8 2.1 2v6h2.2v-7.7l-2.1-2 .6-3.1c1.1 1.4 2.7 2.3 4.6 2.3V9.3c-1.6 0-3-.8-3.8-2l-1.1-1.7c-.4-.6-1-.9-1.7-.9-.3 0-.6.1-.8.2L6 6.4V10h2.2V7.8l1.6-.9Z" fill="currentColor"/></svg>
+            </span>
+            <span class="feature-copy"><strong>Ejercicio</strong><small>Registrar entrenamiento</small></span>
+            <span class="feature-arrow">›</span>
+          </button>
+          <button class="feature-card feature-stats" id="btnOpenStats" type="button">
+            <span class="feature-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z" fill="currentColor"/></svg>
+            </span>
+            <span class="feature-copy"><strong>Estadísticas</strong><small>Semana · Mes · Año</small></span>
+            <span class="feature-arrow">›</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Resumen de hoy</h3>
+            <button id="btnHomeSync" class="btn btn-soft btn-sm" type="button">Sincronizar</button>
+          </div>
+          <div id="homeTodayGrid" class="mini-grid">
+            <div class="mini-stat"><span>Pasos</span><strong id="homeTodaySteps">--</strong></div>
+            <div class="mini-stat"><span>Distancia</span><strong id="homeTodayDistance">--</strong></div>
+            <div class="mini-stat"><span>Calorías</span><strong id="homeTodayCalories">--</strong></div>
+            <div class="mini-stat"><span>Sueño</span><strong id="homeTodaySleep">--</strong></div>
+            <div class="mini-stat"><span>Frecuencia</span><strong id="homeTodayHeart">--</strong></div>
+            <div class="mini-stat"><span>Presión</span><strong id="homeTodayBp">--</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Últimos entrenamientos</h3>
+            <button id="btnHomeAllWorkouts" class="btn btn-ghost btn-sm" type="button">Ver todos</button>
+          </div>
+          <div id="homeWorkouts" class="workout-list"></div>
+        </div>
+      </section>
+
+      <!-- ============================ RELOJ ============================ -->
+      <section id="view-watch" class="view">
+        <div id="watchEmpty">
+          <div class="hero-card">
+            <div class="hero-art" aria-hidden="true">
+              <img src="assets/logo.png" alt="HryFine Rust" width="150" height="150" class="hero-logo" />
+            </div>
+            <h2>Conecta tu smartwatch</h2>
+            <p>HryFine Rust controla tu reloj directamente por Bluetooth, sin nube, sin anuncios y sin cuentas.</p>
+            <div class="hero-actions">
+              <button id="btnScan" class="btn btn-primary btn-wide" type="button">Buscar reloj</button>
+              <button id="btnReconnect" class="btn btn-ghost btn-wide hidden" type="button">Conectar al último reloj</button>
+            </div>
+            <div class="hint-box">
+              <strong>Importante:</strong> cierra HryFine por completo (o fuerza su detención) mientras HryFine Rust usa el reloj. Si HryFine sigue abierto en segundo plano, el reloj deja de aparecer en la búsqueda y solo un móvil puede mantener la conexión a la vez.
+            </div>
+          </div>
+        </div>
+
+        <div id="watchConnected" class="hidden">
+          <div class="device-card">
+            <div class="device-head">
+              <div>
+                <span class="eyebrow">Reloj conectado</span>
+                <h2 id="devName">Smartwatch</h2>
+                <p id="devAddr" class="mono">--</p>
+              </div>
+              <div class="battery">
+                <div class="battery-num"><span id="devBattery">--</span><small>%</small></div>
+                <div class="battery-label">batería</div>
+              </div>
+            </div>
+            <div class="meta-grid">
+              <div class="meta"><span>Firmware</span><strong id="devFirmware">--</strong></div>
+              <div class="meta"><span>Perfil tienda</span><strong id="devProfile">--</strong></div>
+              <div class="meta"><span>Pantalla / máx. esfera</span><strong id="devScreen">--</strong></div>
+              <div class="meta"><span>Enlace</span><strong id="devMtu">--</strong></div>
+            </div>
+            <div class="row-actions">
+              <button id="btnRefresh" class="btn btn-soft" type="button">Actualizar</button>
+              <button id="btnDisconnect" class="btn btn-ghost" type="button">Desconectar</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Acciones rápidas</h3></div>
+            <div class="quick-grid">
+              <button id="btnSetTime" class="quick" type="button">
+                <span class="quick-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 2a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm-1 2v6l5 3 .8-1.4-3.8-2.2V7h-2Z" fill="currentColor"/></svg>
+                </span>
+                <span><strong>Sincronizar hora</strong><small>Envía fecha y hora del móvil</small></span>
+              </button>
+              <button id="btnFindWatch" class="quick" type="button">
+                <span class="quick-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2a7 7 0 0 0-7 7c0 2.4 1.2 4.5 3 5.7V19a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3v-4.3c1.8-1.2 3-3.3 3-5.7a7 7 0 0 0-7-7Zm-2 8a2 2 0 1 1 4 0 2 2 0 0 1-4 0Zm5 6.5V19a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2.5a7 7 0 0 0 4 0Z" fill="currentColor"/></svg>
+                </span>
+                <span><strong>Buscar reloj</strong><small>Hace vibrar el smartwatch</small></span>
+              </button>
+              <button id="btnWatchSettings" class="quick" type="button">
+                <span class="quick-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22"><path d="M19.4 13a7.7 7.7 0 0 0 .1-1 7.7 7.7 0 0 0-.1-1l2.1-1.6-2-3.4-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.3 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.7 7.7 0 0 0-.1 1 7.7 7.7 0 0 0 .1 1l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.3-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4-2.1-1.6ZM13 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" fill="currentColor"/></svg>
+                </span>
+                <span><strong>Ajustes del reloj</strong><small>Idioma, pantalla, recordatorios…</small></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Esferas instaladas</h3>
+              <span id="facesCount" class="badge">0</span>
+            </div>
+            <p class="muted small">La esfera marcada en verde es la activa. Puedes activar otra de las instaladas; el deslizamiento entre esferas lo controla el firmware del reloj. Al instalar una nueva desde la tienda se sustituye la activa.</p>
+            <div id="facesList" class="faces-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ SALUD ============================ -->
+      <section id="view-health" class="view">
+        <div class="section-head">
+          <div>
+            <h2>Salud y actividad</h2>
+            <p>Historial que guarda tu reloj. Se lee directamente y se queda en tu teléfono.</p>
+          </div>
+          <span id="healthBadge" class="badge">Sin datos</span>
+        </div>
+
+        <div id="healthNoConn" class="empty-card hidden">
+          <h3>Conecta tu reloj</h3>
+          <p>HryFine Rust necesita la conexión Bluetooth para pedir el historial de salud. Cierra HryFine mientras sincronizas.</p>
+          <button id="btnHealthGoWatch" class="btn btn-primary" type="button">Ir a Reloj</button>
+        </div>
+
+        <div id="healthBody">
+          <div class="card">
+            <div class="card-head">
+              <h3>Resumen</h3>
+              <div class="head-actions">
+                <button id="btnHealthStats" class="btn btn-ghost btn-sm" type="button">Estadísticas</button>
+                <button id="btnSyncHealth" class="btn btn-soft btn-sm" type="button">Sincronizar salud</button>
+              </div>
+            </div>
+            <p id="healthSyncState" class="muted small">Aún no has sincronizado datos de salud.</p>
+            <div class="day-nav">
+              <button id="btnDayPrev" class="icon-btn btn-day" aria-label="Día anterior" type="button">‹</button>
+              <select id="healthDaySelect" class="day-select" aria-label="Elegir día"></select>
+              <button id="btnDayNext" class="icon-btn btn-day" aria-label="Día siguiente" type="button">›</button>
+              <button id="btnHealthToday" class="btn btn-ghost btn-today" type="button">Hoy</button>
+            </div>
+            <div class="health-grid">
+              <div class="health-stat"><span id="hsStepsLabel">Pasos del día</span><strong id="hsSteps">--</strong><small id="hsStepsSub">Sin sincronizar</small></div>
+              <div class="health-stat"><span>Distancia</span><strong id="hsDistance">--</strong><small>según el reloj</small></div>
+              <div class="health-stat"><span>Calorías</span><strong id="hsCalories">--</strong><small>kcal</small></div>
+              <div class="health-stat"><span>Sueño</span><strong id="hsSleep">--</strong><small id="hsSleepSub"></small></div>
+              <div class="health-stat"><span>Última frecuencia</span><strong id="hsHeart">--</strong><small id="hsHeartSub"></small></div>
+              <div class="health-stat"><span>Última presión</span><strong id="hsBp">--</strong><small id="hsBpSub"></small></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Pasos por hora</h3>
+              <span id="hsHourlyDate" class="badge">--</span>
+            </div>
+            <div id="healthHourly" class="bars"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Frecuencia cardiaca</h3>
+              <span id="hsHeartCount" class="badge">0</span>
+            </div>
+            <div id="healthHeart" class="reading-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Presión arterial</h3>
+              <span id="hsBpCount" class="badge">0</span>
+            </div>
+            <div id="healthBp" class="reading-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Sueño</h3>
+              <span id="hsSleepCount" class="badge">0</span>
+            </div>
+            <div id="healthSleep" class="sleep-list"></div>
+          </div>
+
+          <p class="legal-note">Datos de bienestar tomados por el reloj; no son mediciones clínicas ni sustituyen a un profesional sanitario. El historial se guarda solo en este teléfono.</p>
+        </div>
+      </section>
+
+      <!-- ============================ TIENDA ============================ -->
+      <section id="view-store" class="view">
+        <div class="section-head">
+          <div>
+            <h2>Tienda de esferas</h2>
+            <p>Catálogo compatible con tu reloj. Solo se descargan esferas gratuitas.</p>
+          </div>
+          <span class="badge badge-green">Gratuitas</span>
+        </div>
+
+        <div id="storeProfile" class="profile-bar">
+          <span class="profile-dot"></span>
+          <span id="storeProfileText">Conecta el reloj para cargar su perfil</span>
+        </div>
+
+        <div id="storeNoProfile" class="empty-card hidden">
+          <h3>Primero conecta tu reloj</h3>
+          <p>HryFine Rust necesita leer el perfil de pantalla (rid, forma y formato) para mostrarte solo esferas compatibles.</p>
+          <button id="btnGoWatch" class="btn btn-primary" type="button">Ir a Reloj</button>
+        </div>
+
+        <div id="storeBody" class="hidden">
+          <div id="storeReplaced" class="replaced-card hidden">
+            <div class="replaced-info">
+              <span class="eyebrow">Esfera reemplazada</span>
+              <strong id="replacedName">--</strong>
+              <small id="replacedCode" class="mono">--</small>
+            </div>
+            <button id="btnReinstallReplaced" class="btn btn-soft" type="button">Reinstalar</button>
+          </div>
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.5 10.9l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" fill="currentColor"/></svg>
+              <input id="storeSearch" type="search" placeholder="Buscar por nombre o código…" autocomplete="off" />
+            </div>
+            <button id="btnStoreRefresh" class="icon-btn" title="Recargar catálogo" aria-label="Recargar catálogo" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5a7 7 0 0 1 6.3 4H16v2h6V5h-2v2.3A9 9 0 1 0 21 12h-2a7 7 0 1 1-7-7Z" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <div id="storeStatus" class="muted small store-status"></div>
+          <div id="storeGrid" class="dial-grid"></div>
+          <div id="storeLoading" class="loading-box hidden"><span class="spinner"></span><span>Cargando catálogo…</span></div>
+          <div id="storeError" class="empty-card hidden">
+            <h3>No se pudo cargar la tienda</h3>
+            <p id="storeErrorText"></p>
+            <button id="btnStoreRetry" class="btn btn-primary" type="button">Reintentar</button>
+          </div>
+          <div id="storeEmpty" class="empty-card hidden">
+            <h3>Sin resultados</h3>
+            <p>Prueba con otro nombre o recarga el catálogo.</p>
+          </div>
+          <button id="btnLoadMore" class="btn btn-soft btn-wide hidden" type="button">Cargar más esferas</button>
+          <p class="legal-note">Las esferas pertenecen a sus autores y se descargan del catálogo público de HryFine. HryFine Rust no aloja ni vende esferas. Las de pago no están disponibles en esta versión.</p>
+        </div>
+      </section>
+
+      <!-- ============================ AJUSTES ============================ -->
+      <section id="view-settings" class="view">
+        <div class="section-head">
+          <div>
+            <h2>Ajustes</h2>
+            <p>Ajustes del reloj, privacidad y datos. Sin publicidad, sin rastreadores y sin cuentas obligatorias.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Reloj</h3>
+            <span id="settingsConn" class="badge">Sin reloj</span>
+          </div>
+          <button id="btnOpenDeviceSettings" class="menu-card" type="button">
+            <span class="menu-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M19.4 13a7.7 7.7 0 0 0 .1-1 7.7 7.7 0 0 0-.1-1l2.1-1.6-2-3.4-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.3 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.7 7.7 0 0 0-.1 1 7.7 7.7 0 0 0 .1 1l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.3-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4-2.1-1.6ZM13 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" fill="currentColor"/></svg>
+            </span>
+            <span class="menu-copy">
+              <strong>Ajustes del dispositivo</strong>
+              <small id="deviceSettingsSummary">Idioma, pantalla, salud, recordatorios y más</small>
+            </span>
+            <span class="menu-arrow">›</span>
+          </button>
+          <p class="muted small menu-note">Idioma del reloj, formato de hora, levantar muñeca, recordatorios de alarma/agua/sedentarismo, cámara remota, ahorro de energía, método de uso y más.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Qué hace HryFine Rust con tus datos</h3></div>
+          <ul class="check-list">
+            <li><span class="tick">✓</span><div><strong>Sin anuncios ni telemetría.</strong> No se incluye ningún SDK publicitario, analítica, Firebase ni rastreador.</div></li>
+            <li><span class="tick">✓</span><div><strong>Sin cuenta personal.</strong> Tus datos de reloj y salud se quedan en el teléfono.</div></li>
+            <li><span class="tick">✓</span><div><strong>Red solo para la tienda.</strong> Al descargar una esfera gratuita se abre una sesión anónima (UUID aleatorio) para reclamarla.</div></li>
+            <li><span class="tick">✓</span><div><strong>Permisos mínimos.</strong> Solo Bluetooth (escanear y conectar). Nada de SMS, llamadas, contactos, ubicación ni almacenamiento.</div></li>
+          </ul>
+          <button id="btnForgetSession" class="btn btn-ghost btn-wide" type="button">Olvidar sesión anónima de la tienda</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Perfil guardado del reloj</h3></div>
+          <div id="savedProfile" class="kv-list"></div>
+          <button id="btnForgetProfile" class="btn btn-ghost btn-wide" type="button">Borrar perfil, reloj, salud y entrenamientos guardados</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Acerca de</h3></div>
+          <div class="kv-list">
+            <div><span>Versión</span><strong>0.5.0</strong></div>
+            <div><span>Núcleo</span><strong>Rust + Tauri 2 + Kotlin</strong></div>
+            <div><span>Protocolo</span><strong>DF/FD (NUS) · OTA D5/D6 (FF00) · salud 05/xx · ajustes 02/xx</strong></div>
+            <div><span>Relojes</span><strong>HryFine / familia E06B_T39</strong></div>
+          </div>
+          <p class="muted small">HryFine Rust es un proyecto independiente sin relación con Lianhe Zhuli. Úsalo solo con relojes y esferas que puedas usar legalmente.</p>
+        </div>
+      </section>
+
+      <!-- ============================ AJUSTES DEL DISPOSITIVO ============================ -->
+      <section id="view-device-settings" class="view">
+        <div class="subhead">
+          <button class="back-btn" data-back="settings" aria-label="Volver" type="button">‹</button>
+          <div>
+            <h2>Ajustes del dispositivo</h2>
+            <p id="deviceSettingsSub">Se envían directo al reloj por Bluetooth.</p>
+          </div>
+        </div>
+
+        <div class="ds-group card">
+          <div class="ds-group-head">
+            <span class="ds-ico">Aa</span>
+            <div><h3>Pantalla e idioma</h3><p>Idioma, formato de hora, unidades y pantalla.</p></div>
+          </div>
+          <div class="setting-row">
+            <div><strong>Idioma del reloj</strong><small>Se envía al firmware (comando 02/15).</small></div>
+            <select id="dsLanguage" class="select-input" aria-label="Idioma del reloj">
+              <option value="4">Español</option>
+              <option value="0">English</option>
+              <option value="6">Português</option>
+              <option value="3">Français</option>
+              <option value="7">Italiano</option>
+              <option value="8">Deutsch</option>
+              <option value="1">中文 (繁體)</option>
+              <option value="2">中文 (简体)</option>
+              <option value="25">日本語</option>
+              <option value="24">한국어</option>
+              <option value="11">Русский</option>
+              <option value="16">العربية</option>
+              <option value="5">Polski</option>
+              <option value="9">Nederlands</option>
+              <option value="10">Türkçe</option>
+              <option value="12">Čeština</option>
+              <option value="13">فارسی</option>
+              <option value="14">Magyar</option>
+              <option value="15">Ελληνικά</option>
+              <option value="17">Filipino</option>
+              <option value="18">Bahasa Melayu</option>
+              <option value="19">Bahasa Indonesia</option>
+              <option value="20">Tiếng Việt</option>
+              <option value="21">ไทย</option>
+              <option value="22">မြန်မာ</option>
+              <option value="23">हिन्दी</option>
+              <option value="26">Svenska</option>
+              <option value="27">עברית</option>
+              <option value="28">Suomi</option>
+              <option value="29">Українська</option>
+              <option value="30">Hrvatski</option>
+              <option value="31">ខ្មែរ</option>
+              <option value="32">Български</option>
+              <option value="33">اردو</option>
+              <option value="34">Dansk</option>
+              <option value="35">Română</option>
+              <option value="36">Slovenščina</option>
+              <option value="37">বাংলা</option>
+              <option value="38">Slovenčina</option>
+            </select>
+          </div>
+          <div class="range-inline">
+            <button id="btnLangApply" class="btn btn-soft btn-sm" type="button">Aplicar idioma al reloj</button>
+          </div>
+          <label class="setting-row">
+            <div><strong>Formato 24 horas</strong><small>Desactivado = 12 horas.</small></div>
+            <input type="checkbox" id="dsHour24" data-dtoggle="hour24" class="switch" />
+          </label>
+          <label class="setting-row">
+            <div><strong>Unidades métricas</strong><small>Desactivado = unidades imperiales.</small></div>
+            <input type="checkbox" id="dsUnitMetric" data-dtoggle="unitMetric" class="switch" />
+          </label>
+          <label class="setting-row">
+            <div><strong>Levantar la muñeca</strong><small>Enciende la pantalla al levantar la mano en el horario indicado.</small></div>
+            <input type="checkbox" id="dsWristEnabled" class="switch" />
+          </label>
+          <div class="range-inline">
+            <label>Desde <input type="time" id="dsWristStart" value="07:00" /></label>
+            <label>Hasta <input type="time" id="dsWristEnd" value="22:00" /></label>
+            <button id="btnWristSave" class="btn btn-soft btn-sm" type="button">Aplicar</button>
+          </div>
+        </div>
+
+        <div class="ds-group card">
+          <div class="ds-group-head">
+            <span class="ds-ico">♥</span>
+            <div><h3>Salud y bienestar</h3><p>Monitorización automática y sueño.</p></div>
+          </div>
+          <label class="setting-row">
+            <div><strong>Monitorización cardiaca</strong><small>Medición automática de frecuencia cardiaca.</small></div>
+            <input type="checkbox" id="dsHeart" data-dtoggle="heart" class="switch" />
+          </label>
+          <label class="setting-row">
+            <div><strong>Monitorización del sueño</strong><small>Detecta el sueño dentro del horario indicado.</small></div>
+            <input type="checkbox" id="dsSleepEnabled" class="switch" />
+          </label>
+          <div class="range-inline">
+            <label>Desde <input type="time" id="dsSleepStart" value="22:00" /></label>
+            <label>Hasta <input type="time" id="dsSleepEnd" value="07:00" /></label>
+            <button id="btnSleepSave" class="btn btn-soft btn-sm" type="button">Aplicar</button>
+          </div>
+          <label class="setting-row">
+            <div><strong>Temperatura</strong><small>Monitorización de temperatura. Depende del firmware.</small></div>
+            <input type="checkbox" id="dsTemperature" data-dtoggle="temperature" class="switch" />
+          </label>
+          <label class="setting-row">
+            <div><strong>Oxígeno en sangre</strong><small>Monitorización de SpO2. Depende del firmware.</small></div>
+            <input type="checkbox" id="dsBloodOxygen" data-dtoggle="bloodOxygen" class="switch" />
+          </label>
+        </div>
+
+        <div class="ds-group card">
+          <div class="ds-group-head">
+            <span class="ds-ico">⏰</span>
+            <div><h3>Recordatorios</h3><p>Alarma, beber agua y sedentarismo.</p></div>
+          </div>
+
+          <div class="sub-card">
+            <div class="card-head">
+              <h4>Recordatorio de alarma</h4>
+              <span id="alarmCount" class="badge">0</span>
+            </div>
+            <div id="alarmList" class="alarm-list"></div>
+            <div class="alarm-add">
+              <input type="time" id="alarmTime" value="07:00" class="time-input" aria-label="Hora de la alarma" />
+              <div class="day-chips" id="alarmDays" aria-label="Días de la alarma">
+                <button type="button" data-day="0" class="day-chip active">L</button>
+                <button type="button" data-day="1" class="day-chip active">M</button>
+                <button type="button" data-day="2" class="day-chip active">X</button>
+                <button type="button" data-day="3" class="day-chip active">J</button>
+                <button type="button" data-day="4" class="day-chip active">V</button>
+                <button type="button" data-day="5" class="day-chip active">S</button>
+                <button type="button" data-day="6" class="day-chip active">D</button>
+              </div>
+              <button id="btnAlarmAdd" class="btn btn-primary btn-sm" type="button">Añadir</button>
+            </div>
+            <p class="muted small">Máximo 7 alarmas. Elige hora y días; se guardan en el reloj (comando 02/02).</p>
+          </div>
+
+          <div class="sub-card">
+            <div class="card-head">
+              <h4>Recordatorio para beber agua</h4>
+              <input type="checkbox" id="dsDrinkEnabled" class="switch" aria-label="Activar beber agua" />
+            </div>
+            <div class="form-grid">
+              <label>Inicio <select id="dsDrinkStart" class="select-input"></select></label>
+              <label>Fin <select id="dsDrinkEnd" class="select-input"></select></label>
+              <label>Cada <select id="dsDrinkInterval" class="select-input"></select></label>
+            </div>
+            <label class="check-row"><input type="checkbox" id="dsDrinkLunch" checked /> No molestar durante el almuerzo</label>
+            <button id="btnDrinkSave" class="btn btn-soft btn-sm" type="button">Aplicar</button>
+          </div>
+
+          <div class="sub-card">
+            <div class="card-head">
+              <h4>Recordatorio de sedentarismo</h4>
+              <input type="checkbox" id="dsSedEnabled" class="switch" aria-label="Activar sedentarismo" />
+            </div>
+            <div class="form-grid">
+              <label>Inicio <select id="dsSedStart" class="select-input"></select></label>
+              <label>Fin <select id="dsSedEnd" class="select-input"></select></label>
+              <label>Cada <select id="dsSedInterval" class="select-input"></select></label>
+            </div>
+            <label class="check-row"><input type="checkbox" id="dsSedLunch" checked /> No molestar durante el almuerzo</label>
+            <button id="btnSedSave" class="btn btn-soft btn-sm" type="button">Aplicar</button>
+          </div>
+        </div>
+
+        <div class="ds-group card">
+          <div class="ds-group-head">
+            <span class="ds-ico">⌚</span>
+            <div><h3>Dispositivo y bienestar</h3><p>Cámara, ahorro de energía, uso y no molestar.</p></div>
+          </div>
+          <label class="setting-row">
+            <div><strong>Control remoto de cámara</strong><small>Permite disparar la cámara del teléfono desde el reloj.</small></div>
+            <input type="checkbox" id="dsPhoto" data-dtoggle="photo" class="switch" />
+          </label>
+          <label class="setting-row">
+            <div><strong>Modo de ahorro de energía</strong><small>Activa el ahorro del reloj (comando 1A/09).</small></div>
+            <input type="checkbox" id="dsPowerSave" class="switch" />
+          </label>
+          <div class="setting-row">
+            <div><strong>Método de uso</strong><small>Indica en qué mano llevas el reloj.</small></div>
+            <div class="segmented segmented-small" id="dsWearing">
+              <button type="button" data-left="1" class="active">Mano izquierda</button>
+              <button type="button" data-left="0">Mano derecha</button>
+            </div>
+          </div>
+          <label class="setting-row">
+            <div><strong>No molestar</strong><small>Ventana diaria sin avisos.</small></div>
+            <input type="checkbox" id="dsDndEnabled" class="switch" />
+          </label>
+          <div class="range-inline">
+            <label>Desde <input type="time" id="dsDndStart" value="22:00" /></label>
+            <label>Hasta <input type="time" id="dsDndEnd" value="07:00" /></label>
+            <button id="btnDndSave" class="btn btn-soft btn-sm" type="button">Aplicar</button>
+          </div>
+        </div>
+
+        <p class="legal-note">Algunas funciones dependen del firmware de tu E06B_T39. Si un interruptor no cambia nada en el reloj, ese modelo no lo soporta. Los ajustes se aplican al instante por Bluetooth.</p>
+      </section>
+
+      <!-- ============================ EJERCICIO ============================ -->
+      <section id="view-exercise" class="view">
+        <div class="subhead">
+          <button class="back-btn" data-back="home" aria-label="Volver" type="button">‹</button>
+          <div>
+            <h2>Ejercicio</h2>
+            <p>Registro de entrenamiento</p>
+          </div>
+        </div>
+
+        <div class="card exercise-hero">
+          <div class="sport-chips" id="sportChips"></div>
+          <div class="exercise-timer" id="exTimer">00:00:00</div>
+          <div class="exercise-state" id="exState">Listo para empezar</div>
+          <div class="exercise-grid">
+            <div><span>Pasos</span><strong id="exSteps">0</strong></div>
+            <div><span>Distancia</span><strong id="exDistance">0.00 km</strong></div>
+            <div><span>Calorías</span><strong id="exCalories">0</strong></div>
+          </div>
+          <div class="exercise-actions">
+            <button id="btnExStart" class="btn btn-primary btn-wide" type="button">Iniciar</button>
+            <button id="btnExPause" class="btn btn-soft hidden" type="button">Pausar</button>
+            <button id="btnExStop" class="btn btn-ghost hidden" type="button">Finalizar</button>
+          </div>
+          <p class="muted small">HryFine Rust registra el entrenamiento en el teléfono con tiempo, pasos y distancia estimados. El reloj no expone en esta versión un comando para iniciar entrenamientos desde la app.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Entrenamientos guardados</h3>
+            <span id="exCount" class="badge">0</span>
+          </div>
+          <div id="exHistory" class="workout-list"></div>
+        </div>
+      </section>
+
+      <!-- ============================ ESTADÍSTICAS ============================ -->
+      <section id="view-stats" class="view">
+        <div class="subhead">
+          <button class="back-btn" data-back="home" aria-label="Volver" type="button">‹</button>
+          <div>
+            <h2 id="statsTitle">Estadísticas</h2>
+            <p id="statsSubtitle">Actividad y entrenamientos por semana, mes o año.</p>
+          </div>
+        </div>
+
+        <div class="segmented" id="statsKindTabs">
+          <button type="button" data-kind="activity" class="active">Actividad</button>
+          <button type="button" data-kind="sport">Estadísticas deportivas</button>
+        </div>
+
+        <div class="card stats-controls">
+          <div class="segmented segmented-small" id="statsPeriodTabs">
+            <button type="button" data-mode="week" class="active">Semana</button>
+            <button type="button" data-mode="month">Mes</button>
+            <button type="button" data-mode="year">Año</button>
+          </div>
+          <div class="range-nav">
+            <button id="btnStatsPrev" class="icon-btn" aria-label="Anterior" type="button">‹</button>
+            <div class="range-label"><strong id="statsRangeLabel">--</strong><small id="statsRangeSub"></small></div>
+            <button id="btnStatsNext" class="icon-btn" aria-label="Siguiente" type="button">›</button>
+          </div>
+          <div class="range-tools">
+            <input type="date" id="statsDatePick" class="time-input" aria-label="Elegir fecha" />
+            <button id="statsToday" class="btn btn-ghost btn-sm" type="button">Hoy</button>
+          </div>
+          <p class="muted small swipe-hint">Desliza el gráfico o usa las flechas para cambiar de fecha.</p>
+        </div>
+
+        <div id="statsChartWrap" class="card stats-chart-card">
+          <div class="card-head">
+            <h3 id="statsChartTitle">Pasos</h3>
+            <span id="statsChartTotal" class="badge">0</span>
+          </div>
+          <div id="statsChart" class="stats-bars"></div>
+          <div id="statsLegend" class="stats-legend muted small"></div>
+        </div>
+
+        <div id="statsSummary" class="stats-summary"></div>
+
+        <div class="card">
+          <div class="card-head"><h3 id="statsBreakdownTitle">Detalle</h3></div>
+          <div id="statsBreakdown" class="reading-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Navegación principal">
+      <button class="tab active" data-view="home" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3 3 10v11h6v-6h6v6h6V10L12 3Z" fill="currentColor"/></svg>
+        <span>Inicio</span>
+      </button>
+      <button class="tab" data-view="watch" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 2h6l1 4.2a8 8 0 0 1 0 11.6L15 22H9l-1-4.2a8 8 0 0 1 0-11.6L9 2Zm-1 10a4 4 0 1 0 8 0 4 4 0 0 0-8 0Z" fill="currentColor"/></svg>
+        <span>Reloj</span>
+      </button>
+      <button class="tab" data-view="health" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 21s-7.5-4.6-9.6-9C.9 8.7 2.7 5 6.2 5c2 0 3.5 1.1 4.4 2.3h2.8C14.3 6.1 15.8 5 17.8 5c3.5 0 5.3 3.7 3.8 7-2.1 4.4-9.6 9-9.6 9Z" fill="currentColor"/></svg>
+        <span>Salud</span>
+      </button>
+      <button class="tab" data-view="store" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 4h16a1 1 0 0 1 1 1v3a3 3 0 0 1-2 2.8V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9.2A3 3 0 0 1 3 8V5a1 1 0 0 1 1-1Zm3 9v2h10v-2H7Zm0 4v2h7v-2H7Zm-2-9h14V6H5v2Z" fill="currentColor"/></svg>
+        <span>Tienda</span>
+      </button>
+      <button class="tab" data-view="settings" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm0 6a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm0 10.9c-1.7-.6-3.2-1.8-4.2-3.4.6-1 2.1-1.8 4.2-1.8s3.6.8 4.2 1.8c-1 1.6-2.5 2.8-4.2 3.4Z" fill="currentColor"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </nav>
+
+    <!-- ===================== HOJA DE ESCANEO ===================== -->
+    <div id="scanOverlay" class="overlay hidden">
+      <div class="sheet">
+        <div class="sheet-grab"></div>
+        <div class="sheet-head">
+          <div>
+            <h3>Buscar relojes</h3>
+            <p id="scanSub">Acerca el reloj al teléfono y cierra HryFine.</p>
+          </div>
+          <button id="btnScanClose" class="icon-btn" aria-label="Cerrar" type="button">✕</button>
+        </div>
+        <div id="scanProgress" class="scan-progress"><span class="spinner"></span><span>Escaneando Bluetooth…</span></div>
+        <button id="btnScanReconnect" class="btn btn-soft btn-wide hidden" type="button"></button>
+        <div id="scanResults" class="scan-list"></div>
+        <div id="scanError" class="error-text hidden"></div>
+        <p class="muted small scan-tip">Si tu reloj no aparece, HryFine puede seguir conectado en segundo plano: ciérralo por completo (Ajustes › Aplicaciones › HryFine › Forzar detención) y vuelve a escanear. Deja el Bluetooth del reloj activo y mantenlo cerca del teléfono.</p>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL CONFIRMAR ===================== -->
+    <div id="confirmOverlay" class="overlay hidden">
+      <div class="modal">
+        <h3 id="confirmTitle">Instalar esfera</h3>
+        <p id="confirmText"></p>
+        <div class="modal-actions">
+          <button id="btnConfirmCancel" class="btn btn-ghost" type="button">Cancelar</button>
+          <button id="btnConfirmOk" class="btn btn-primary" type="button">Instalar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL PROGRESO ===================== -->
+    <div id="transferOverlay" class="overlay hidden">
+      <div class="modal transfer-modal">
+        <div id="transferIcon" class="transfer-icon">
+          <span class="spinner big"></span>
+        </div>
+        <h3 id="transferTitle">Enviando esfera</h3>
+        <p id="transferName" class="muted small"></p>
+        <div class="progress-track"><div id="transferBar" class="progress-bar"></div></div>
+        <div class="progress-meta"><span id="transferPhase">Preparando…</span><strong id="transferPct">0 %</strong></div>
+        <p id="transferDetail" class="muted small"></p>
+        <div id="transferActions" class="modal-actions hidden">
+          <button id="btnTransferClose" class="btn btn-primary btn-wide" type="button">Listo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL CONFIRMAR SALIDA ===================== -->
+    <div id="exitOverlay" class="overlay hidden">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
+        <h3 id="exitTitle">¿Salir de HryFine Rust?</h3>
+        <p id="exitText">Si sales, se cerrará la app. Tus datos guardados y la configuración del reloj no se modifican.</p>
+        <div class="modal-actions">
+          <button id="btnExitCancel" class="btn btn-ghost" type="button">Cancelar</button>
+          <button id="btnExitConfirm" class="btn btn-danger" type="button">Salir</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

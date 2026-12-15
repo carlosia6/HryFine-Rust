@@ -1,0 +1,36 @@
+[workspace]
+
+[package]
+name = "hryfire"
+version = "0.6.0"
+description = "HryFine Rust: control libre y ligero para relojes HryFine"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "hryfire_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "hryfire"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+md-5 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+rand = "0.8"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

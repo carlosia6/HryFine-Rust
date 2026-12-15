@@ -1,0 +1,25 @@
+# Builds y artefactos grandes
+/target
+target/
+node_modules/
+.kotlin/
+/apk
+/analysis
+/dist
+/android/probe/build
+
+# Capturas temporales y original de trabajo
+/telefono-home.png
+/HryFine RUST.png
+
+# Python
+*.pyc
+__pycache__/
+
+# Imágenes: por defecto no, salvo las usadas por la app y la documentación
+*.png
+!docs/**/*.png
+!assets/logo/*.png
+!apps/hryfire/ui/assets/*.png
+!apps/hryfire/src-tauri/icons/*.png
+!apps/hryfire/src-tauri/gen/android/app/src/main/res/**/*.png

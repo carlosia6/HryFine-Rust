@@ -1,0 +1,8 @@
+[package]
+name = "hryfine-core"
+description = "Protocolo BLE y parsers libres para relojes HryFine / Lianhe Zhuli (sin telemetria ni anuncios)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
